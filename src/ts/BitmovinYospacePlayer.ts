@@ -67,7 +67,7 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   private config: PlayerConfig;
   private yospaceConfig: YospaceConfiguration;
   // Collect all eventHandlers to reattach them to the current used player
-  private eventHandlers: { [eventType: string]: YospacePlayerEventCallback[] | PlayerEventCallback[] } = {};
+  private eventHandlers: { [eventType: string]: YospacePlayerEventCallback[] | PlayerEventCallback<PlayerEvent>[] } = {};
 
   constructor(
     BitmovinPlayerStaticApi: StaticPlayerAPI,
@@ -195,9 +195,9 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     });
   }
 
-  on(eventType: PlayerEvent, callback: PlayerEventCallback): void;
+  on(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void {
+  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
     if (!this.eventHandlers[eventType]) {
       this.eventHandlers[eventType] = [];
     }
@@ -207,15 +207,15 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
       if (eventType in YospacePlayerEvent) {
         this.player.on(eventType as YospacePlayerEvent, callback as YospacePlayerEventCallback);
       } else {
-        this.player.on(eventType as PlayerEvent, callback as PlayerEventCallback);
+        this.player.on(eventType as PlayerEvent, callback as PlayerEventCallback<PlayerEvent>);
       }
       this.eventHandlers[eventType].push(callback as YospacePlayerEventCallback);
     }
   }
 
-  off(eventType: PlayerEvent, callback: PlayerEventCallback): void;
+  off(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
   off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void {
+  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
     this.player.off(eventType, callback);
     ArrayUtils.remove(this.eventHandlers[eventType], callback);
   }
@@ -252,6 +252,14 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   // Default methods propagated to this.player
   get ads(): PlayerAdvertisingAPI {
     return this.player.ads;
+  }
+
+  get sgai(): PlayerAPI['sgai'] {
+    return this.player.sgai;
+  }
+
+  get ssai(): PlayerAPI['ssai'] {
+    return this.player.ssai;
   }
 
   get buffer(): PlayerBufferAPI {

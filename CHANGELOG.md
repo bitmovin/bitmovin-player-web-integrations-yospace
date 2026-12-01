@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Bitmovin Player peer dependency updated to `^8.287.0`. It is the first version with Bitmovin Analytics collector `2.63.0`, which supports all SSAI ad metadata
+- `YospaceAdBreak.position` is no longer optional, aligning with the Bitmovin Player API. It is `unknown` if Yospace has no metadata for the ad break
+
 ## [2.11.0] - 2026-10-23
 
 ### Added

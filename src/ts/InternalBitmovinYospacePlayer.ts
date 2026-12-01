@@ -95,7 +95,13 @@ import { BitmovinId3FramesExtractor, Frame } from './BitmovinId3FramesExtractor'
 const toSeconds = (ms: number): number => ms / 1000;
 const toMilliseconds = (s: number): number => s * 1000;
 
-const DEFAULT_AD_BREAK_TEMPLATE_OBJECT = { duration: -1, active: false, id: '', scheduleTime: -1 };
+const DEFAULT_AD_BREAK_TEMPLATE_OBJECT: YospaceAdBreak = {
+  duration: -1,
+  active: false,
+  id: '',
+  scheduleTime: -1,
+  position: YospaceAdBreakPosition.Unknown,
+};
 
 interface StreamPart {
   start: number;
@@ -346,9 +352,9 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     this.playerPolicy = policy;
   }
 
-  off(eventType: PlayerEvent, callback: PlayerEventCallback): void;
+  off(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
   off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void {
+  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
     if (!EnumHelper.isYospaceEvent(eventType)) {
       this.player.off(eventType as PlayerEvent, callback);
     }
@@ -356,8 +362,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   }
 
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  on(eventType: PlayerEvent, callback: PlayerEventCallback): void;
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void {
+  on(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
+  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
     if (!this.eventHandlers[eventType]) {
       this.eventHandlers[eventType] = [];
     }
