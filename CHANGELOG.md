@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-01
+
 ### Changed
 
 - Update bundled Bitmovin Analytics collector to `2.63.0`
@@ -467,7 +469,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Initial yospace integration
 
-[Unreleased]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.9.2...v2.10.0
 [2.9.2]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.9.1...v2.9.2
