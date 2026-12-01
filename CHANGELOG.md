@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Update bundled Bitmovin Analytics collector to `2.63.0`
+
 ## [2.11.0] - 2026-10-23
 
 ### Added
