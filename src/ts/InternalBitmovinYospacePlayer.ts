@@ -86,6 +86,7 @@ import type {
 } from 'bitmovin-player/modules/bitmovinplayer-advertising-core';
 import { Logger } from './Logger';
 import { DateRangeEmitter } from './DateRangeEmitter';
+import { SsaiAnalyticsReporter } from './SsaiAnalyticsReporter';
 import { BitmovinYospaceHelper, EmsgSchemeIdUri } from './BitmovinYospaceHelper';
 import stringify from 'fast-safe-stringify';
 import type { XmlNode } from '@yospace/admanagement-sdk';
@@ -171,11 +172,14 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   // Holds the first timeChangedValue in case we have a DVRLIVE asset. See onTimeChanged for details.
   private streamStartTimeOffset = 0;
 
+  private readonly ssaiAnalyticsReporter: SsaiAnalyticsReporter;
+
   constructor(containerElement: HTMLElement, player: PlayerAPI, yospaceConfig: YospaceConfiguration = {}) {
     this.yospaceConfig = yospaceConfig;
     Logger.log('[BitmovinYospacePlayer] loading YospacePlayer with config= ' + stringify(this.yospaceConfig));
 
     this.player = player;
+    this.ssaiAnalyticsReporter = new SsaiAnalyticsReporter(player);
     this._session = null;
     this.adStartedTimestamp = null;
     this.cachedSeekTarget = null;
@@ -771,6 +775,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     Logger.log('[BitmovinYospacePlayer] yospaceListenerAdapter.AD_BREAK_START');
     this.player.setPlaybackSpeed(1);
 
+    this.ssaiAnalyticsReporter.adBreakStart(event.adBreak, !this.isLive());
+
     const playerEvent = AdEventsFactory.createAdBreakEvent(
       this.player.exports.PlayerEvent.AdBreakStarted,
       event.adBreak ? this.mapAdBreak(event.adBreak) : null,
@@ -789,6 +795,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     if (currentAd.getProperty('AdSystem')?.getValue() === 'trueX') {
       Logger.warn('TrueX is no longer supported, all ads and configuration will be ignored');
     }
+
+    this.ssaiAnalyticsReporter.adStart(currentAd);
 
     const getCompanionType = (t: CompanionAdType): ResourceType => {
       switch (t) {
@@ -872,6 +880,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   };
 
   private onAdBreakFinished = () => {
+    this.ssaiAnalyticsReporter.adBreakEnd();
+
     const adBreak = this.getCurrentAdBreak();
 
     const playerEvent = AdEventsFactory.createAdBreakEvent(
@@ -892,6 +902,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   };
 
   private onAnalyticsFired = (event: BYSAnalyticsFiredEvent) => {
+    this.ssaiAnalyticsReporter.adTrackingEvent(event.call_id);
+
     const isQuartileEvent = (eventName: BYSTrackingEventType) => {
       const yospaceQuartileEventNames = [
         'firstQuartile',
@@ -1035,6 +1047,7 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   private resetState(): void {
     // reset all local attributes
     this.unregisterPlayerEvents();
+    this.ssaiAnalyticsReporter.adBreakEnd();
     if (this.session) {
       Logger.log('[BitmovinYospacePlayer] - sending YospaceAdManagement.PlayerEvent.STOP');
       this.session.onPlayerEvent(YsPlayerEvent.STOP, toMilliseconds(this.player.getCurrentTime()));

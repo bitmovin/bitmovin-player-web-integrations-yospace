@@ -115,7 +115,7 @@ const bitmovinYospacePlayer = new BitmovinYospacePlayer(Player, playerContainer,
 
 #### Bitmovin Analytics
 
-The integration does not bundle the Bitmovin Analytics collector. To collect analytics data, add an analytics module to the `Player` before you create the `BitmovinYospacePlayer`.
+The integration does not bundle the Bitmovin Analytics collector. To collect analytics data, add an analytics module to the `Player` before you create the `BitmovinYospacePlayer`. The integration reports Yospace ads through the SSAI API of the collector.
 
 Use one of these modules:
 
@@ -124,7 +124,7 @@ Use one of these modules:
   import AnalyticsModule from 'bitmovin-player/modules/bitmovinplayer-analytics';
   Player.addModule(AnalyticsModule);
   ```
-- The `PlayerModule` of the `bitmovin-analytics` package, to use a different collector version.
+- The `PlayerModule` of the `bitmovin-analytics` package, to use a different collector version. Use collector `2.63.0` or newer. Older collectors ignore part of the ad metadata (e.g. creative ID, advertiser, duration).
   ```ts
   import { PlayerModule as AnalyticsModule } from 'bitmovin-analytics';
   Player.addModule(AnalyticsModule);

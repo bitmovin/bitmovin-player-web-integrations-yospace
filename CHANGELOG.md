@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- **Breaking:** Yospace ads are reported to Bitmovin Analytics as server-side ads (SSAI) instead of client-side ads. Analytics data now contains the stitched stream: video times and duration include ad breaks, and the source URL is the Yospace session URL
 - **Breaking:** Bitmovin Player peer dependency updated to `^8.287.0`. It is the first version with Bitmovin Analytics collector `2.63.0`, which supports all SSAI ad metadata
 - Analytics data is collected through the analytics module of the Bitmovin Player, which is attached to the Bitmovin Player directly
 - `YospaceAdBreak.position` is no longer optional, aligning with the Bitmovin Player API. It is `unknown` if Yospace has no metadata for the ad break
