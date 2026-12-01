@@ -46,9 +46,11 @@ export interface BitmovinYospacePlayerAPI extends PlayerAPI {
 
   load(source: SourceConfig | YospaceSourceConfig, forceTechnology?: string, disableSeeking?: boolean): Promise<void>;
 
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void;
+  on<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
+  on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
 
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void;
+  off<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
+  off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
 
   setPolicy(policy: BitmovinYospacePlayerPolicy): void;
 

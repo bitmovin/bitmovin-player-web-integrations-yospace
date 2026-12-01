@@ -366,11 +366,11 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     this.playerPolicy = policy;
   }
 
-  off(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
+  off<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
   off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
+  off<T extends PlayerEvent>(eventType: T | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<T>): void {
     if (!EnumHelper.isYospaceEvent(eventType)) {
-      this.player.off(eventType as PlayerEvent, callback);
+      this.player.off(eventType as T, callback);
     }
     if (this.eventHandlers[eventType]) {
       ArrayUtils.remove(this.eventHandlers[eventType], callback);
@@ -378,8 +378,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   }
 
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  on(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
+  on<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
+  on<T extends PlayerEvent>(eventType: T | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<T>): void {
     if (!this.eventHandlers[eventType]) {
       this.eventHandlers[eventType] = [];
     }
@@ -412,7 +412,7 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         this.player.exports.PlayerEvent.MetadataParsed,
       ];
 
-      const event = eventType as PlayerEvent;
+      const event = eventType as T;
       if (sharedEventTypes.includes(event)) {
         this.player.on(event, callback);
         this.eventHandlers[event].push(callback as YospacePlayerEventCallback);

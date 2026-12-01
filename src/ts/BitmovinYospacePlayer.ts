@@ -163,8 +163,8 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
 
             for (const eventType of Object.keys(this.eventHandlers)) {
               for (const eventCallback of this.eventHandlers[eventType]) {
-                oldPlayer.off(eventType as YospacePlayerEvent, eventCallback);
-                this.player.on(eventType as YospacePlayerEvent, eventCallback);
+                oldPlayer.off(eventType as YospacePlayerEvent, eventCallback as YospacePlayerEventCallback);
+                this.player.on(eventType as YospacePlayerEvent, eventCallback as YospacePlayerEventCallback);
               }
             }
 
@@ -188,9 +188,9 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     });
   }
 
-  on(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
+  on<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
+  on<T extends PlayerEvent>(eventType: T | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<T>): void {
     if (!this.eventHandlers[eventType]) {
       this.eventHandlers[eventType] = [];
     }
@@ -200,16 +200,17 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
       if (eventType in YospacePlayerEvent) {
         this.player.on(eventType as YospacePlayerEvent, callback as YospacePlayerEventCallback);
       } else {
-        this.player.on(eventType as PlayerEvent, callback as PlayerEventCallback<PlayerEvent>);
+        this.player.on(eventType as T, callback as PlayerEventCallback<T>);
       }
       this.eventHandlers[eventType].push(callback as YospacePlayerEventCallback);
     }
   }
 
-  off(eventType: PlayerEvent, callback: PlayerEventCallback<PlayerEvent>): void;
+  off<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
   off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
-    this.player.off(eventType, callback);
+  off<T extends PlayerEvent>(eventType: T | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<T>): void {
+    // Pass-through: the wrapped player handles both event types
+    this.player.off(eventType as T, callback as PlayerEventCallback<T>);
     if (this.eventHandlers[eventType]) {
       ArrayUtils.remove(this.eventHandlers[eventType], callback);
     }
