@@ -113,6 +113,25 @@ const yospaceConfig: YospaceConfiguration = {
 const bitmovinYospacePlayer = new BitmovinYospacePlayer(Player, playerContainer, conf, yospaceConfig);
 ```
 
+#### Bitmovin Analytics
+
+The integration does not bundle the Bitmovin Analytics collector. To collect analytics data, add an analytics module to the `Player` before you create the `BitmovinYospacePlayer`.
+
+Use one of these modules:
+
+- The `bitmovinplayer-analytics` module of the Bitmovin Player. The collector version matches the player version (collector `2.63.0` or newer, as Bitmovin Player `8.287.0` or newer is required).
+  ```ts
+  import AnalyticsModule from 'bitmovin-player/modules/bitmovinplayer-analytics';
+  Player.addModule(AnalyticsModule);
+  ```
+- The `PlayerModule` of the `bitmovin-analytics` package, to use a different collector version.
+  ```ts
+  import { PlayerModule as AnalyticsModule } from 'bitmovin-analytics';
+  Player.addModule(AnalyticsModule);
+  ```
+
+Set the analytics configuration as usual in `PlayerConfig.analytics` and `SourceConfig.analytics`. Use `bitmovinYospacePlayer.analytics` to access the collector API (e.g. `setCustomData`). If no analytics module is added, no analytics data is collected.
+
 ### Tizen
 
 #### Tizen Config

@@ -31,9 +31,6 @@ import type {
   ViewModeOptions,
 } from 'bitmovin-player/modules/bitmovinplayer-core';
 import { InternalBitmovinYospacePlayer } from './InternalBitmovinYospacePlayer';
-
-import { Bitmovin8Adapter } from 'bitmovin-analytics/bitmovin-analytics-bitmovin-player';
-
 import { ArrayUtils } from 'bitmovin-player-ui/dist/js/framework/arrayutils';
 import type { PlayerAdvertisingAPI } from 'bitmovin-player/modules/bitmovinplayer-advertising-core';
 import type { PlayerVRAPI } from 'bitmovin-player/modules/bitmovinplayer-vr';
@@ -171,8 +168,6 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
               }
             }
 
-            new Bitmovin8Adapter(this.player);
-
             Logger.log('BitmovinYospacePlayer loading source after switching players- ' + stringify(source));
 
             this.player.load(source, forceTechnology, disableSeeking).then(resolve).catch(reject);
@@ -186,8 +181,6 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
       } else if (isAssetTypePresent() && this.currentPlayerType === YospacePlayerType.Bitmovin) {
         switchPlayer(YospacePlayerType.BitmovinYospace);
       } else {
-        new Bitmovin8Adapter(this.player);
-
         Logger.log('BitmovinYospacePlayer loading source - ' + stringify(source));
         // Else load the source in the current player
         this.player.load(source, forceTechnology, disableSeeking).then(resolve).catch(reject);
@@ -617,7 +610,8 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     return this.player.drm;
   }
 
+  // The analytics module is attached to the Bitmovin Player in both player modes
   get analytics() {
-    return this.player.analytics;
+    return this.bitmovinPlayer.analytics;
   }
 }

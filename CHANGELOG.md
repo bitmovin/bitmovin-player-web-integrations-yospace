@@ -10,7 +10,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - **Breaking:** Bitmovin Player peer dependency updated to `^8.287.0`. It is the first version with Bitmovin Analytics collector `2.63.0`, which supports all SSAI ad metadata
+- Analytics data is collected through the analytics module of the Bitmovin Player, which is attached to the Bitmovin Player directly
 - `YospaceAdBreak.position` is no longer optional, aligning with the Bitmovin Player API. It is `unknown` if Yospace has no metadata for the ad break
+
+### Removed
+
+- **Breaking:** The Bitmovin Analytics collector is no longer bundled. To keep collecting analytics data, add the `bitmovinplayer-analytics` module or the `PlayerModule` of the `bitmovin-analytics` package to the `Player`. This reduces the bundle size by about 137 KB (minified)
+
+### Fixed
+
+- Each `load()` call no longer creates a new analytics adapter, which logged an "already hooked up" error
 
 ## [2.11.0] - 2026-10-23
 
