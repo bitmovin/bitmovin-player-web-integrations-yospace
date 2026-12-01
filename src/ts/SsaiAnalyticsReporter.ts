@@ -27,12 +27,14 @@ export class SsaiAnalyticsReporter {
    * @param includeAdCounts false if the list of adverts can be incomplete (live streams)
    */
   adBreakStart(adBreak: AdBreak | null, includeAdCounts: boolean): void {
+    // Close a break which did not end properly, otherwise the collector stays in the ad state
+    this.adBreakEnd();
+
+    // Non-linear breaks are not reported
     if (adBreak?.isNonLinear()) {
       return;
     }
 
-    // Close a break which did not end properly, otherwise the collector stays in the ad state
-    this.adBreakEnd();
     this.isAdBreakActive = true;
     this.call((ssai) => ssai.adBreakStart(adBreak ? this.toAdBreakMetadata(adBreak, includeAdCounts) : undefined));
   }
