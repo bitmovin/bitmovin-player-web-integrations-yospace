@@ -9,3 +9,5 @@ tizen
 WebOS
 tsconfig*
 webpack*
+test
+vitest.config.*

@@ -12,5 +12,12 @@ module.exports = {
         '@typescript-eslint/no-explicit-any': 'warn',
       },
     },
+    {
+      // mocks of the Player and Yospace SDK are partial on purpose
+      files: ['test/**/*.ts'],
+      rules: {
+        '@typescript-eslint/no-explicit-any': 'off',
+      },
+    },
   ],
 };

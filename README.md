@@ -204,6 +204,14 @@ const yospaceConfig = {
 3. Run `npm ci`
 4. Use `npm run start` to run a webpack dev server
 
+### Testing
+
+Unit tests use [Vitest](https://vitest.dev/) with a jsdom environment. Test files are in `test/` and are not part of the build.
+
+- `npm test` runs all tests once
+- `npm run test:watch` runs tests in watch mode
+- `npm run typecheck` type-checks the sources and the tests
+
 ### Branching & Development
 
 - This repo uses semantic versioning. Features and bug fixes should be implemented in separate feature branches, branch off the `main` branch.
