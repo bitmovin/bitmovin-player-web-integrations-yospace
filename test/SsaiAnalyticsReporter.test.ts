@@ -3,7 +3,6 @@ import type { AdBreak, Advert } from '@yospace/admanagement-sdk';
 import type { PlayerAPI } from 'bitmovin-player/modules/bitmovinplayer-core';
 import { SsaiAnalyticsReporter } from '../src/ts/SsaiAnalyticsReporter';
 import { Logger } from '../src/ts/Logger';
-import type { BYSTrackingEventType } from '../src/ts/YospaceListenerAdapter';
 import { createFakeSsai } from './helpers/fakePlayer';
 import { createFakeAdBreak, createFakeAdvert } from './helpers/fakeYospace';
 
@@ -136,39 +135,24 @@ describe('SsaiAnalyticsReporter', () => {
       expect(ssai.adStart).not.toHaveBeenCalled();
     });
 
-    it('ignores ads and tracking events outside of a break', () => {
+    it('ignores ads and quartiles outside of a break', () => {
       const { calls, reporter } = setup();
 
       reporter.adStart(asAdvert(paidAd));
-      reporter.adTrackingEvent('firstQuartile');
+      reporter.adQuartileFinished('first');
 
       expect(calls).toEqual([]);
     });
   });
 
   describe('quartiles', () => {
-    it.each<[BYSTrackingEventType, string]>([
-      ['firstQuartile', 'first'],
-      ['midpoint', 'midpoint'],
-      ['thirdQuartile', 'third'],
-      ['complete', 'completed'],
-    ])('maps the Yospace tracking event %s to the quartile %s', (trackingEvent, quartile) => {
+    it('reports a quartile of the open break', () => {
       const { ssai, reporter } = setup();
 
       reporter.adBreakStart(asAdBreak(midroll), false);
-      reporter.adTrackingEvent(trackingEvent);
+      reporter.adQuartileFinished('midpoint');
 
-      expect(ssai.adQuartileFinished).toHaveBeenCalledWith(quartile);
-    });
-
-    // `toString`: a lookup on a plain object would find a prototype member
-    it.each(['loaded', 'start', 'pause', 'skip', 'toString'])('ignores the tracking event %s', (trackingEvent) => {
-      const { ssai, reporter } = setup();
-
-      reporter.adBreakStart(asAdBreak(midroll), false);
-      reporter.adTrackingEvent(trackingEvent as BYSTrackingEventType);
-
-      expect(ssai.adQuartileFinished).not.toHaveBeenCalled();
+      expect(ssai.adQuartileFinished).toHaveBeenCalledWith('midpoint');
     });
   });
 
@@ -179,7 +163,7 @@ describe('SsaiAnalyticsReporter', () => {
       expect(() => {
         reporter.adBreakStart(asAdBreak(midroll), true);
         reporter.adStart(asAdvert(paidAd));
-        reporter.adTrackingEvent('complete');
+        reporter.adQuartileFinished('completed');
         reporter.adBreakEnd();
       }).not.toThrow();
     });

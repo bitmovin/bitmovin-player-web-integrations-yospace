@@ -23,7 +23,6 @@ import {
 
 import type {
   AdEvent,
-  AdQuartile,
   AdQuartileEvent,
   BufferLevel,
   BufferType,
@@ -48,7 +47,6 @@ import {
   BYSAnalyticsFiredEvent,
   BYSListenerCallbackFunction,
   BYSListenerEvent,
-  BYSTrackingEventType,
   YospaceAdListenerAdapter,
 } from './YospaceListenerAdapter';
 import { DefaultBitmovinYospacePlayerPolicy } from './BitmovinYospacePlayerPolicy';
@@ -87,6 +85,7 @@ import type {
 import { Logger } from './Logger';
 import { DateRangeEmitter } from './DateRangeEmitter';
 import { SsaiAnalyticsReporter } from './SsaiAnalyticsReporter';
+import { toAdQuartiles } from './AdQuartiles';
 import { BitmovinYospaceHelper, EmsgSchemeIdUri } from './BitmovinYospaceHelper';
 import stringify from 'fast-safe-stringify';
 import type { XmlNode } from '@yospace/admanagement-sdk';
@@ -914,21 +913,18 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   };
 
   private onAnalyticsFired = (event: BYSAnalyticsFiredEvent) => {
-    this.ssaiAnalyticsReporter.adTrackingEvent(event.call_id);
+    const quartiles = toAdQuartiles(event.call_id);
+    if (!quartiles) {
+      return;
+    }
 
-    const isQuartileEvent = (eventName: BYSTrackingEventType) => {
-      const yospaceQuartileEventNames = [
-        'firstQuartile',
-        'midpoint',
-        'thirdQuartile',
-        // In our domain logic the 'complete' event is handed via the `AdFinished` event so we can ignore it here
-      ];
-
-      return yospaceQuartileEventNames.includes(eventName);
-    };
-
-    if (isQuartileEvent(event.call_id)) {
-      this.handleQuartileEvent(event.call_id);
+    this.ssaiAnalyticsReporter.adQuartileFinished(quartiles.analytics);
+    if (quartiles.player) {
+      this.fireEvent<AdQuartileEvent>({
+        timestamp: Date.now(),
+        type: this.player.exports.PlayerEvent.AdQuartile,
+        quartile: this.player.exports.AdQuartile[quartiles.player],
+      });
     }
   };
 
@@ -959,20 +955,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     // The Bitmovin Player API defines that the ad break id is generated if none is available, doing the same for
     // Yospace ads.
     return `${ysAdBreak.getPosition()}-${toSeconds(ysAdBreak.getStart())}-${toSeconds(ysAdBreak.getDuration())}`;
-  }
-
-  private mapAdQuartile(quartileEvent: string): AdQuartile | null {
-    switch (quartileEvent) {
-      case 'firstQuartile':
-        return this.player.exports.AdQuartile.FIRST_QUARTILE;
-      case 'midpoint':
-        return this.player.exports.AdQuartile.MIDPOINT;
-      case 'thirdQuartile':
-        return this.player.exports.AdQuartile.THIRD_QUARTILE;
-      default:
-        Logger.warn(`Unknown quartile event '${quartileEvent}'`);
-        return null;
-    }
   }
 
   private getAdDuration(ad: Advert): number {
@@ -1075,21 +1057,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     this.cachedSeekTarget = null;
     this.startSent = false;
     this.streamStartTimeOffset = 0;
-  }
-
-  private handleQuartileEvent(adQuartileEventName: string): void {
-    const quartile = this.mapAdQuartile(adQuartileEventName);
-    if (!quartile) {
-      return;
-    }
-
-    const playerEvent: AdQuartileEvent = {
-      timestamp: Date.now(),
-      type: this.player.exports.PlayerEvent.AdQuartile,
-      quartile: quartile,
-    };
-
-    this.fireEvent(playerEvent);
   }
 
   private handleYospaceError(error: YospacePlayerError) {
