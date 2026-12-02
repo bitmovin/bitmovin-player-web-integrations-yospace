@@ -35,6 +35,8 @@ import { ArrayUtils } from 'bitmovin-player-ui/dist/js/framework/arrayutils';
 import type { PlayerAdvertisingAPI } from 'bitmovin-player/modules/bitmovinplayer-advertising-core';
 import type { PlayerVRAPI } from 'bitmovin-player/modules/bitmovinplayer-vr';
 import type { PlayerSubtitlesAPI } from 'bitmovin-player/modules/bitmovinplayer-subtitles';
+// Only the package root exports the SGAI and SSAI types
+import type { PlayerSgaiAPI, PlayerSsaiAPI } from 'bitmovin-player';
 import {
   BitmovinYospacePlayerAPI,
   BitmovinYospacePlayerExports,
@@ -250,11 +252,11 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     return this.player.ads;
   }
 
-  get sgai(): PlayerAPI['sgai'] {
+  get sgai(): PlayerSgaiAPI | null {
     return this.player.sgai;
   }
 
-  get ssai(): PlayerAPI['ssai'] {
+  get ssai(): PlayerSsaiAPI | null {
     return this.player.ssai;
   }
 
