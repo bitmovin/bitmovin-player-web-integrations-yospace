@@ -6,12 +6,12 @@ import { Logger } from './Logger';
 const AD_POSITIONS: string[] = ['preroll', 'midroll', 'postroll'];
 
 // Yospace tracking event name -> SSAI quartile
-const QUARTILES: { [trackingEvent: string]: SsaiAdQuartile } = {
-  firstQuartile: 'first',
-  midpoint: 'midpoint',
-  thirdQuartile: 'third',
-  complete: 'completed',
-};
+const QUARTILES = new Map<string, SsaiAdQuartile>([
+  ['firstQuartile', 'first'],
+  ['midpoint', 'midpoint'],
+  ['thirdQuartile', 'third'],
+  ['complete', 'completed'],
+]);
 
 /**
  * Reports Yospace ad breaks to the SSAI API of the Bitmovin Analytics collector of the player.
@@ -51,7 +51,7 @@ export class SsaiAnalyticsReporter {
    * @param trackingEvent Yospace tracking event name, e.g. `firstQuartile`. Other events are ignored.
    */
   adTrackingEvent(trackingEvent: string): void {
-    const quartile = QUARTILES[trackingEvent];
+    const quartile = QUARTILES.get(trackingEvent);
     if (!this.isAdBreakActive || !quartile) {
       return;
     }
