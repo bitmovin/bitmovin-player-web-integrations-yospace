@@ -28,6 +28,10 @@ function setupTestPage() {
     var customSource = {
       title: 'Custom Stream',
       hls: $('#steam-stream-url').val(),
+      analytics: {
+        videoId: 'custom-stream',
+        title: 'Custom Stream',
+      },
     };
 
     var customStreamTypeSelect = $('#stream-type-select');

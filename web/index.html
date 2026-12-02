@@ -35,6 +35,7 @@
     <script type="text/javascript" src="https://cdn.bitmovin.com/player/web/8/modules/bitmovinplayer-tizen.js"></script>
     <script type="text/javascript" src="https://cdn.bitmovin.com/player/web/8/modules/bitmovinplayer-webos.js"></script>
 
+    <script type="text/javascript" src="https://cdn.bitmovin.com/player/web/8/modules/bitmovinplayer-analytics.js"></script>
     <script type="text/javascript" src="https://cdn.bitmovin.com/player/web/8/bitmovinplayer-ui.js"></script>
     <link rel="stylesheet" href="https://cdn.bitmovin.com/player/web/8/bitmovinplayer-ui.css" />
 
@@ -213,6 +214,7 @@
       /* end of queryParameters */
 
       var bitmovinPlayerLicenseKey = 'YOUR-KEY';
+      var bitmovinAnalyticsLicenseKey = 'YOUR-ANALYTICS-KEY';
 
       var yospacePlayer;
       var uiManager;
@@ -230,6 +232,9 @@
 
       var conf = {
         key: bitmovinPlayerLicenseKey,
+        analytics: {
+          key: bitmovinAnalyticsLicenseKey,
+        },
         playback: {
           muted: false,
           autoplay: autoplay, // Fix for Pre-roll 'blip' does not work with autoplay enabled
@@ -271,6 +276,7 @@
         bitmovin.player.core.Player.addModule(window.bitmovin.player['crypto'].default);
         bitmovin.player.core.Player.addModule(window.bitmovin.player['drm'].default);
         bitmovin.player.core.Player.addModule(window.bitmovin.player['engine-native'].default);
+        bitmovin.player.core.Player.addModule(window.bitmovin.player['analytics'].default);
 
         if (!yospaceConfig.disableServiceWorker) {
           bitmovin.player.core.Player.addModule(window.bitmovin.player['serviceworker-client'].default);

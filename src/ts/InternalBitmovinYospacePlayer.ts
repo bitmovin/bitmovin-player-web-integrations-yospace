@@ -23,7 +23,6 @@ import {
 
 import type {
   AdEvent,
-  AdQuartile,
   AdQuartileEvent,
   BufferLevel,
   BufferType,
@@ -48,7 +47,6 @@ import {
   BYSAnalyticsFiredEvent,
   BYSListenerCallbackFunction,
   BYSListenerEvent,
-  BYSTrackingEventType,
   YospaceAdListenerAdapter,
 } from './YospaceListenerAdapter';
 import { DefaultBitmovinYospacePlayerPolicy } from './BitmovinYospacePlayerPolicy';
@@ -86,6 +84,8 @@ import type {
 } from 'bitmovin-player/modules/bitmovinplayer-advertising-core';
 import { Logger } from './Logger';
 import { DateRangeEmitter } from './DateRangeEmitter';
+import { SsaiAnalyticsReporter } from './SsaiAnalyticsReporter';
+import { toAdQuartiles } from './AdQuartiles';
 import { BitmovinYospaceHelper, EmsgSchemeIdUri } from './BitmovinYospaceHelper';
 import stringify from 'fast-safe-stringify';
 import type { XmlNode } from '@yospace/admanagement-sdk';
@@ -95,7 +95,13 @@ import { BitmovinId3FramesExtractor, Frame } from './BitmovinId3FramesExtractor'
 const toSeconds = (ms: number): number => ms / 1000;
 const toMilliseconds = (s: number): number => s * 1000;
 
-const DEFAULT_AD_BREAK_TEMPLATE_OBJECT = { duration: -1, active: false, id: '', scheduleTime: -1 };
+const DEFAULT_AD_BREAK_TEMPLATE_OBJECT: YospaceAdBreak = {
+  duration: -1,
+  active: false,
+  id: '',
+  scheduleTime: -1,
+  position: YospaceAdBreakPosition.Unknown,
+};
 
 type SessionFactory = (url: string, properties: SessionProperties, onInitComplete: (event: YospaceInitEvent<Session>) => void) => void;
 
@@ -178,11 +184,14 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   // Holds the first timeChangedValue in case we have a DVRLIVE asset. See onTimeChanged for details.
   private streamStartTimeOffset = 0;
 
+  private readonly ssaiAnalyticsReporter: SsaiAnalyticsReporter;
+
   constructor(containerElement: HTMLElement, player: PlayerAPI, yospaceConfig: YospaceConfiguration = {}) {
     this.yospaceConfig = yospaceConfig;
     Logger.log('[BitmovinYospacePlayer] loading YospacePlayer with config= ' + stringify(this.yospaceConfig));
 
     this.player = player;
+    this.ssaiAnalyticsReporter = new SsaiAnalyticsReporter(player);
     this._session = null;
     this.adStartedTimestamp = null;
     this.cachedSeekTarget = null;
@@ -356,11 +365,11 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     this.playerPolicy = policy;
   }
 
-  off(eventType: PlayerEvent, callback: PlayerEventCallback): void;
+  off<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
   off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void {
+  off<T extends PlayerEvent>(eventType: T | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<T>): void {
     if (!EnumHelper.isYospaceEvent(eventType)) {
-      this.player.off(eventType as PlayerEvent, callback);
+      this.player.off(eventType as T, callback);
     }
     if (this.eventHandlers[eventType]) {
       ArrayUtils.remove(this.eventHandlers[eventType], callback);
@@ -368,8 +377,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   }
 
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
-  on(eventType: PlayerEvent, callback: PlayerEventCallback): void;
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void {
+  on<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
+  on<T extends PlayerEvent>(eventType: T | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<T>): void {
     if (!this.eventHandlers[eventType]) {
       this.eventHandlers[eventType] = [];
     }
@@ -402,7 +411,7 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         this.player.exports.PlayerEvent.MetadataParsed,
       ];
 
-      const event = eventType as PlayerEvent;
+      const event = eventType as T;
       if (sharedEventTypes.includes(event)) {
         this.player.on(event, callback);
         this.eventHandlers[event].push(callback as YospacePlayerEventCallback);
@@ -777,6 +786,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     Logger.log('[BitmovinYospacePlayer] yospaceListenerAdapter.AD_BREAK_START');
     this.player.setPlaybackSpeed(1);
 
+    this.ssaiAnalyticsReporter.adBreakStart(event.adBreak, !this.isLive());
+
     const playerEvent = AdEventsFactory.createAdBreakEvent(
       this.player.exports.PlayerEvent.AdBreakStarted,
       event.adBreak ? this.mapAdBreak(event.adBreak) : null,
@@ -795,6 +806,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     if (currentAd.getProperty('AdSystem')?.getValue() === 'trueX') {
       Logger.warn('TrueX is no longer supported, all ads and configuration will be ignored');
     }
+
+    this.ssaiAnalyticsReporter.adStart(currentAd);
 
     const getCompanionType = (t: CompanionAdType): ResourceType => {
       switch (t) {
@@ -878,6 +891,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   };
 
   private onAdBreakFinished = () => {
+    this.ssaiAnalyticsReporter.adBreakEnd();
+
     const adBreak = this.getCurrentAdBreak();
 
     const playerEvent = AdEventsFactory.createAdBreakEvent(
@@ -898,19 +913,17 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   };
 
   private onAnalyticsFired = (event: BYSAnalyticsFiredEvent) => {
-    const isQuartileEvent = (eventName: BYSTrackingEventType) => {
-      const yospaceQuartileEventNames = [
-        'firstQuartile',
-        'midpoint',
-        'thirdQuartile',
-        // In our domain logic the 'complete' event is handed via the `AdFinished` event so we can ignore it here
-      ];
+    const { playerAdQuartile, analyticsSsaiQuartile } = toAdQuartiles(event.call_id);
 
-      return yospaceQuartileEventNames.includes(eventName);
-    };
-
-    if (isQuartileEvent(event.call_id)) {
-      this.handleQuartileEvent(event.call_id);
+    if (analyticsSsaiQuartile) {
+      this.ssaiAnalyticsReporter.adQuartileFinished(analyticsSsaiQuartile);
+    }
+    if (playerAdQuartile) {
+      this.fireEvent<AdQuartileEvent>({
+        timestamp: Date.now(),
+        type: this.player.exports.PlayerEvent.AdQuartile,
+        quartile: this.player.exports.AdQuartile[playerAdQuartile],
+      });
     }
   };
 
@@ -941,20 +954,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     // The Bitmovin Player API defines that the ad break id is generated if none is available, doing the same for
     // Yospace ads.
     return `${ysAdBreak.getPosition()}-${toSeconds(ysAdBreak.getStart())}-${toSeconds(ysAdBreak.getDuration())}`;
-  }
-
-  private mapAdQuartile(quartileEvent: string): AdQuartile | null {
-    switch (quartileEvent) {
-      case 'firstQuartile':
-        return this.player.exports.AdQuartile.FIRST_QUARTILE;
-      case 'midpoint':
-        return this.player.exports.AdQuartile.MIDPOINT;
-      case 'thirdQuartile':
-        return this.player.exports.AdQuartile.THIRD_QUARTILE;
-      default:
-        Logger.warn(`Unknown quartile event '${quartileEvent}'`);
-        return null;
-    }
   }
 
   private getAdDuration(ad: Advert): number {
@@ -1036,6 +1035,7 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   private resetState(): void {
     // reset all local attributes
     this.unregisterPlayerEvents();
+    this.ssaiAnalyticsReporter.adBreakEnd();
     if (this.session) {
       Logger.log('[BitmovinYospacePlayer] - sending YospaceAdManagement.PlayerEvent.STOP');
       this.session.onPlayerEvent(YsPlayerEvent.STOP, toMilliseconds(this.player.getCurrentTime()));
@@ -1056,21 +1056,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     this.cachedSeekTarget = null;
     this.startSent = false;
     this.streamStartTimeOffset = 0;
-  }
-
-  private handleQuartileEvent(adQuartileEventName: string): void {
-    const quartile = this.mapAdQuartile(adQuartileEventName);
-    if (!quartile) {
-      return;
-    }
-
-    const playerEvent: AdQuartileEvent = {
-      timestamp: Date.now(),
-      type: this.player.exports.PlayerEvent.AdQuartile,
-      quartile: quartile,
-    };
-
-    this.fireEvent(playerEvent);
   }
 
   private handleYospaceError(error: YospacePlayerError) {

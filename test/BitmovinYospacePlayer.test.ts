@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PlayerConfig, StaticPlayerAPI } from 'bitmovin-player';
 import { BitmovinYospacePlayer } from '../src/ts/BitmovinYospacePlayer';
 import { YospacePlayerEvent } from '../src/ts/BitmovinYospacePlayerAPI';
-import { createFakePlayer, FakePlayer, PlayerEvent } from './helpers/fakePlayer';
+import { createFakePlayer, createFakeSsai, FakePlayer, PlayerEvent } from './helpers/fakePlayer';
 
 const setup = () => {
   let player: FakePlayer | undefined;
@@ -40,6 +40,27 @@ describe('BitmovinYospacePlayer', () => {
       player.emit(PlayerEvent.Ready);
 
       expect(callback).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('analytics', () => {
+    it('returns the analytics module of the Bitmovin Player in the Yospace player mode', () => {
+      const { player, ysPlayer } = setup();
+      const analytics = { ssai: createFakeSsai().ssai };
+      player.analytics = analytics;
+
+      expect(ysPlayer.analytics).toBe(analytics);
+    });
+
+    it('returns the analytics module of the Bitmovin Player in the Bitmovin player mode', async () => {
+      const { player, ysPlayer } = setup();
+      const analytics = { ssai: createFakeSsai().ssai };
+      player.analytics = analytics;
+
+      await ysPlayer.load({ hls: 'https://cdn.example.com/no-yospace.m3u8' });
+
+      expect(player.load).toHaveBeenCalled();
+      expect(ysPlayer.analytics).toBe(analytics);
     });
   });
 });

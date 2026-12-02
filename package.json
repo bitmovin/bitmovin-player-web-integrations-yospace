@@ -45,12 +45,11 @@
     "stream-browserify": "^3.0.0"
   },
   "peerDependencies": {
-    "bitmovin-player": "^8.206.0"
+    "bitmovin-player": "^8.287.0"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.29.1",
     "@typescript-eslint/parser": "^8.29.1",
-    "bitmovin-analytics": "^2.63.0",
     "bitmovin-player-ui": "^3.37.0",
     "changelog-parser": "^3.0.1",
     "eslint": "^8.57.1",

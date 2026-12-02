@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Yospace ads are reported to Bitmovin Analytics as server-side ads (SSAI) instead of client-side ads. Analytics data now contains the stitched stream: video times and duration include ad breaks, and the source URL is the Yospace session URL
+- **Breaking:** Bitmovin Player peer dependency updated to `^8.287.0`. It is the first version with Bitmovin Analytics collector `2.63.0`, which supports all SSAI ad metadata
+- Analytics data is collected through the analytics module of the Bitmovin Player, which is attached to the Bitmovin Player directly
+- `YospaceAdBreak.position` is no longer optional, aligning with the Bitmovin Player API. It is `unknown` if Yospace has no metadata for the ad break
+
+### Removed
+
+- **Breaking:** The Bitmovin Analytics collector is no longer bundled. The full player build already contains the analytics module. With the modular player build, add the `bitmovinplayer-analytics` module or the `PlayerModule` of the `bitmovin-analytics` package to the `Player` to keep collecting analytics data
+
 ### Fixed
 
 - `getBufferedRanges()` for VOD subtracted ad breaks within a buffered range twice, so the range ended too early
@@ -14,6 +25,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `PlaybackFinished` after skipping a post-roll, and the `Metadata` and `MetadataParsed` events created from DATERANGE tags on Safari, did not reach event listeners since `2.11.0`
 - `off()` threw a `TypeError` for an event type that had no listener
 - On Safari, a repeated DATERANGE tag with start time `0` was not detected as a duplicate, so its ad metadata was sent to Yospace again
+- `on()` and `off()` accept typed `PlayerEvent` handlers, such as `(event: TimeChangedEvent) => void`, in strict TypeScript
+- Each `load()` call no longer creates a new analytics adapter, which logged an "already hooked up" error
 
 ## [2.12.0] - 2026-12-01
 

@@ -60,6 +60,9 @@ The Yospace Ad Management SDK (`3.10.0` and newer) ships modern JavaScript synta
 ```ts
 const playerConfig: PlayerConfig = {
   key: 'YOUR-PLAYER-KEY',
+  analytics: {
+    key: 'YOUR-ANALYTICS-KEY',
+  },
 };
 
 const playerContainer = document.getElementById('player');
@@ -112,6 +115,27 @@ const yospaceConfig: YospaceConfiguration = {
 // ...
 const bitmovinYospacePlayer = new BitmovinYospacePlayer(Player, playerContainer, conf, yospaceConfig);
 ```
+
+#### Bitmovin Analytics
+
+The integration does not bundle the Bitmovin Analytics collector. It reports Yospace ads through the SSAI API of the collector of the `Player`.
+
+The full player build (`bitmovin-player/bitmovinplayer.js`) already contains the analytics module. You do not have to add a module.
+
+With the modular player build, add an analytics module to the `Player` before you create the `BitmovinYospacePlayer`. Use one of these modules:
+
+- The `bitmovinplayer-analytics` module of the Bitmovin Player. The collector version matches the player version (collector `2.63.0` or newer, as Bitmovin Player `8.287.0` or newer is required).
+  ```ts
+  import AnalyticsModule from 'bitmovin-player/modules/bitmovinplayer-analytics';
+  Player.addModule(AnalyticsModule);
+  ```
+- The `PlayerModule` of the `bitmovin-analytics` package, to use a different collector version. Use collector `2.63.0` or newer. Older collectors ignore part of the ad metadata (e.g. creative ID, advertiser, duration).
+  ```ts
+  import { PlayerModule as AnalyticsModule } from 'bitmovin-analytics';
+  Player.addModule(AnalyticsModule);
+  ```
+
+Set the analytics configuration as usual in `PlayerConfig.analytics` and `SourceConfig.analytics`. Use `bitmovinYospacePlayer.analytics` to access the collector API (e.g. `setCustomData`). If no analytics module is added, no analytics data is collected.
 
 ### Tizen
 

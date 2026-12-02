@@ -46,9 +46,11 @@ export interface BitmovinYospacePlayerAPI extends PlayerAPI {
 
   load(source: SourceConfig | YospaceSourceConfig, forceTechnology?: string, disableSeeking?: boolean): Promise<void>;
 
-  on(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void;
+  on<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
+  on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
 
-  off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback): void;
+  off<T extends PlayerEvent>(eventType: T, callback: PlayerEventCallback<T>): void;
+  off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
 
   setPolicy(policy: BitmovinYospacePlayerPolicy): void;
 
@@ -115,7 +117,7 @@ export interface YospaceSourceConfig extends SourceConfig {
 
 export interface YospaceAdBreak extends AdBreak {
   duration: number;
-  position?: YospaceAdBreakPosition;
+  position: YospaceAdBreakPosition;
   active: boolean;
 }
 
