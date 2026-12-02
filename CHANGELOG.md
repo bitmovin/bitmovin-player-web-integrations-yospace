@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Removed
 
-- **Breaking:** The Bitmovin Analytics collector is no longer bundled. To keep collecting analytics data, add the `bitmovinplayer-analytics` module or the `PlayerModule` of the `bitmovin-analytics` package to the `Player`. This reduces the bundle size by about 170 KB (minified)
+- **Breaking:** The Bitmovin Analytics collector is no longer bundled. To keep collecting analytics data, add the `bitmovinplayer-analytics` module or the `PlayerModule` of the `bitmovin-analytics` package to the `Player`. This reduces the bundle size considerably
 
 ### Fixed
 
