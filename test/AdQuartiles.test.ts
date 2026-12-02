@@ -8,12 +8,12 @@ describe('toAdQuartiles', () => {
     ['midpoint', 'MIDPOINT', 'midpoint'],
     ['thirdQuartile', 'THIRD_QUARTILE', 'third'],
     ['complete', null, 'completed'],
-  ])('maps %s to the player quartile %s and the analytics quartile %s', (trackingEvent, player, analytics) => {
-    expect(toAdQuartiles(trackingEvent)).toEqual({ player, analytics });
+  ])('maps %s to the player quartile %s and the analytics quartile %s', (trackingEvent, playerAdQuartile, analyticsSsaiQuartile) => {
+    expect(toAdQuartiles(trackingEvent)).toEqual({ playerAdQuartile, analyticsSsaiQuartile });
   });
 
   // `toString`: a lookup on a plain object would find a prototype member
   it.each(['loaded', 'start', 'pause', 'skip', 'toString'])('returns no quartiles for %s', (trackingEvent) => {
-    expect(toAdQuartiles(trackingEvent as BYSTrackingEventType)).toEqual({ player: null, analytics: null });
+    expect(toAdQuartiles(trackingEvent as BYSTrackingEventType)).toEqual({ playerAdQuartile: null, analyticsSsaiQuartile: null });
   });
 });

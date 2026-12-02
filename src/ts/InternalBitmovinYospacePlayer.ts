@@ -913,16 +913,16 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   };
 
   private onAnalyticsFired = (event: BYSAnalyticsFiredEvent) => {
-    const { player, analytics } = toAdQuartiles(event.call_id);
+    const { playerAdQuartile, analyticsSsaiQuartile } = toAdQuartiles(event.call_id);
 
-    if (analytics) {
-      this.ssaiAnalyticsReporter.adQuartileFinished(analytics);
+    if (analyticsSsaiQuartile) {
+      this.ssaiAnalyticsReporter.adQuartileFinished(analyticsSsaiQuartile);
     }
-    if (player) {
+    if (playerAdQuartile) {
       this.fireEvent<AdQuartileEvent>({
         timestamp: Date.now(),
         type: this.player.exports.PlayerEvent.AdQuartile,
-        quartile: this.player.exports.AdQuartile[player],
+        quartile: this.player.exports.AdQuartile[playerAdQuartile],
       });
     }
   };

@@ -3,8 +3,8 @@ import type { BYSTrackingEventType } from './YospaceListenerAdapter';
 
 export interface AdQuartiles {
   // Key of the player `AdQuartile` enum. null for `complete`: the `AdFinished` event covers it.
-  player: keyof typeof AdQuartile | null;
-  analytics: SsaiAdQuartile | null;
+  playerAdQuartile: keyof typeof AdQuartile | null;
+  analyticsSsaiQuartile: SsaiAdQuartile | null;
 }
 
 /**
@@ -14,14 +14,14 @@ export interface AdQuartiles {
 export const toAdQuartiles = (trackingEvent: BYSTrackingEventType): AdQuartiles => {
   switch (trackingEvent) {
     case 'firstQuartile':
-      return { player: 'FIRST_QUARTILE', analytics: 'first' };
+      return { playerAdQuartile: 'FIRST_QUARTILE', analyticsSsaiQuartile: 'first' };
     case 'midpoint':
-      return { player: 'MIDPOINT', analytics: 'midpoint' };
+      return { playerAdQuartile: 'MIDPOINT', analyticsSsaiQuartile: 'midpoint' };
     case 'thirdQuartile':
-      return { player: 'THIRD_QUARTILE', analytics: 'third' };
+      return { playerAdQuartile: 'THIRD_QUARTILE', analyticsSsaiQuartile: 'third' };
     case 'complete':
-      return { player: null, analytics: 'completed' };
+      return { playerAdQuartile: null, analyticsSsaiQuartile: 'completed' };
     default:
-      return { player: null, analytics: null };
+      return { playerAdQuartile: null, analyticsSsaiQuartile: null };
   }
 };
