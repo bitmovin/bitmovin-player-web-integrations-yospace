@@ -360,9 +360,7 @@ describe('InternalBitmovinYospacePlayer', () => {
       expect(player.play).toHaveBeenCalled();
     });
 
-    // Likely bug: PlaybackFinished is not a suppressed event, so on() forwards listeners to the player and the
-    // integration's own PlaybackFinished event never reaches them.
-    it.skip('fires PlaybackFinished when skipping a post-roll', async () => {
+    it('fires PlaybackFinished when skipping a post-roll', async () => {
       const { ysPlayer, events } = await enterPostroll();
 
       await ysPlayer.ads.skip();
@@ -522,6 +520,30 @@ describe('InternalBitmovinYospacePlayer', () => {
       expect(player.on).toHaveBeenCalledWith(PlayerEvent.Ready, callback);
       expect(player.off).toHaveBeenCalledWith(PlayerEvent.Ready, callback);
     });
+
+    it.each([PlayerEvent.PlaybackFinished, PlayerEvent.Metadata, PlayerEvent.MetadataParsed])(
+      'delivers %s from both the player and the integration',
+      async (eventType) => {
+        const { player, ysPlayer } = await setup();
+        const callback = vi.fn();
+
+        ysPlayer.on(eventType as any, callback);
+        // Simulates an event the integration creates itself, e.g. in DateRangeEmitter
+        (ysPlayer as any).fireEvent({ type: eventType, timestamp: 0 });
+        flush();
+
+        expect(player.on).toHaveBeenCalledWith(eventType, callback);
+        expect(callback).toHaveBeenCalledWith(expect.objectContaining({ type: eventType }));
+
+        callback.mockClear();
+        ysPlayer.off(eventType as any, callback);
+        (ysPlayer as any).fireEvent({ type: eventType, timestamp: 0 });
+        flush();
+
+        expect(player.off).toHaveBeenCalledWith(eventType, callback);
+        expect(callback).not.toHaveBeenCalled();
+      },
+    );
 
     // Likely bug: off() throws a TypeError for an event type that was never passed to on().
     it.skip('allows off() for an event without listeners', async () => {

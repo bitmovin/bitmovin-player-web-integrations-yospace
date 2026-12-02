@@ -389,8 +389,18 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         this.player.exports.PlayerEvent.AdStarted,
       ];
 
+      // Fired by both the player and the integration (post-roll skip, DateRangeEmitter)
+      const sharedEventTypes = [
+        this.player.exports.PlayerEvent.PlaybackFinished,
+        this.player.exports.PlayerEvent.Metadata,
+        this.player.exports.PlayerEvent.MetadataParsed,
+      ];
+
       const event = eventType as PlayerEvent;
-      if (!suppressedEventTypes.includes(event)) {
+      if (sharedEventTypes.includes(event)) {
+        this.player.on(event, callback);
+        this.eventHandlers[event].push(callback as YospacePlayerEventCallback);
+      } else if (!suppressedEventTypes.includes(event)) {
         this.player.on(event, callback);
       } else {
         this.eventHandlers[event].push(callback as YospacePlayerEventCallback);
