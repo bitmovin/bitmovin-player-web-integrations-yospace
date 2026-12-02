@@ -214,6 +214,7 @@
       /* end of queryParameters */
 
       var bitmovinPlayerLicenseKey = 'YOUR-KEY';
+      var bitmovinAnalyticsLicenseKey = 'YOUR-ANALYTICS-KEY';
 
       var yospacePlayer;
       var uiManager;
@@ -231,6 +232,9 @@
 
       var conf = {
         key: bitmovinPlayerLicenseKey,
+        analytics: {
+          key: bitmovinAnalyticsLicenseKey,
+        },
         playback: {
           muted: false,
           autoplay: autoplay, // Fix for Pre-roll 'blip' does not work with autoplay enabled
