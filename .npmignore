@@ -9,3 +9,7 @@ tizen
 WebOS
 tsconfig*
 webpack*
+test
+vitest.config.*
+AGENTS.md
+CLAUDE.md

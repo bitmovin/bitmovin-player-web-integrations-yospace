@@ -15,8 +15,8 @@
     "copyToWebOS": "mkdir -p ./WebOS/js && cp ./dist/js/bitmovin-player-yospace.js ./WebOS/js/ && cp ./web/index.html ./WebOS && cp ./web/js/*.js ./WebOS/js/ && npm run insertWebOSScript",
     "copyToGenericTV": "mkdir -p ./generic-tv/js && cp ./dist/js/bitmovin-player-yospace.js ./generic-tv/js/ && cp ./web/index.html ./generic-tv && cp ./web/js/*.js ./generic-tv/js/",
     "insertWebOSScript": "npx replace-in-file '<!-- <SCRIPT_PLACEHOLDER> -->' '<script type=\"text/javascript\" src=\"webOSTVjs-1.1.0/webOSTV.js\"></script><script type=\"text/javascript\" src=\"webOSTVjs-1.1.0/webOSTV-dev.js\"></script>' ./WebOS/index.html",
-    "lint": "eslint --quiet src/ && kacl lint",
-    "format": "prettier --write src/",
+    "lint": "eslint --quiet src/ test/ && kacl lint",
+    "format": "prettier --write src/ test/",
     "analyze-bundle": "webpack --config webpack.prod.js --profile --json=webpack-compilation-stats.json && webpack-bundle-analyzer webpack-compilation-stats.json",
     "clean": "npm run clean-dist && npm run clean-tv",
     "clean-dist": "rm -R ./dist",
@@ -24,7 +24,10 @@
     "clean-tv-tizen": "rm tizen/js/*.js && rm tizen/index.html",
     "clean-tv-webos": "rm WebOS/js/* && rm WebOS/index.html",
     "clean-tv-generic": "rm generic-tv/js/* && rm generic-tv/index.html",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown"
@@ -52,6 +55,7 @@
     "changelog-parser": "^3.0.1",
     "eslint": "^8.57.1",
     "husky": "^8.0.1",
+    "jsdom": "^30.1.3",
     "kacl": "^1.1.1",
     "lint-staged": "^13.0.1",
     "prettier": "^3.5.3",
@@ -59,6 +63,7 @@
     "semver": "^7.6.0",
     "ts-loader": "^9.5.2",
     "typescript": "^5.8.3",
+    "vitest": "^5.1.0",
     "webpack": "^5.73.0",
     "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cli": "^4.9.2",
