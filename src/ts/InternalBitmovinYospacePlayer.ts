@@ -104,6 +104,19 @@ const DEFAULT_AD_BREAK_TEMPLATE_OBJECT: YospaceAdBreak = {
   position: YospaceAdBreakPosition.Unknown,
 };
 
+type SessionFactory = (url: string, properties: SessionProperties, onInitComplete: (event: YospaceInitEvent<Session>) => void) => void;
+
+// Record type: the compiler requires an entry for each YospaceAssetType member
+const SESSION_FACTORIES: Record<YospaceAssetType, SessionFactory> = {
+  [YospaceAssetType.LINEAR]: (url, properties, onInitComplete) => SessionLive.create(url, properties, onInitComplete),
+  [YospaceAssetType.VOD]: (url, properties, onInitComplete) => SessionVOD.create(url, properties, onInitComplete),
+  [YospaceAssetType.DVRLIVE]: (url, properties, onInitComplete) => SessionDVRLive.create(url, properties, onInitComplete),
+};
+
+// Own-property check, as `assetType` can be any value at runtime (e.g. a string from plain JS)
+const getSessionFactory = (assetType: YospaceAssetType): SessionFactory | null =>
+  Object.prototype.hasOwnProperty.call(SESSION_FACTORIES, assetType) ? SESSION_FACTORIES[assetType] : null;
+
 interface StreamPart {
   start: number;
   end: number;
@@ -219,6 +232,15 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         return;
       }
 
+      const createSession = getSessionFactory(source.assetType);
+      if (!createSession) {
+        Logger.error('Unsupported YospaceSourceConfig.assetType: ' + source.assetType);
+        const yospaceError = new YospacePlayerError(YospaceErrorCode.INVALID_SOURCE);
+        this.handleYospaceError(yospaceError);
+        reject(yospaceError);
+        return;
+      }
+
       this.yospaceSourceConfig = source;
 
       this.registerPlayerEvents();
@@ -328,19 +350,7 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         YoLog.setDebugFlags(DebugFlags.DEBUG_ALL);
       }
 
-      switch (source.assetType) {
-        case YospaceAssetType.LINEAR:
-          SessionLive.create(url, properties, onInitComplete);
-          break;
-        case YospaceAssetType.VOD:
-          SessionVOD.create(url, properties, onInitComplete);
-          break;
-        case YospaceAssetType.DVRLIVE:
-          SessionDVRLive.create(url, properties, onInitComplete);
-          break;
-        default:
-          Logger.error('Undefined YospaceSourceConfig.assetType; Could not obtain session;');
-      }
+      createSession(url, properties, onInitComplete);
     });
   }
 
@@ -362,7 +372,9 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     if (!EnumHelper.isYospaceEvent(eventType)) {
       this.player.off(eventType as PlayerEvent, callback);
     }
-    ArrayUtils.remove(this.eventHandlers[eventType], callback);
+    if (this.eventHandlers[eventType]) {
+      ArrayUtils.remove(this.eventHandlers[eventType], callback);
+    }
   }
 
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
@@ -392,8 +404,19 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         this.player.exports.PlayerEvent.AdStarted,
       ];
 
+      // Fired by the player and also by the integration (post-roll skip, DateRangeEmitter), so listen to both.
+      // No duplicates: each occurrence comes from one source only.
+      const sharedEventTypes = [
+        this.player.exports.PlayerEvent.PlaybackFinished,
+        this.player.exports.PlayerEvent.Metadata,
+        this.player.exports.PlayerEvent.MetadataParsed,
+      ];
+
       const event = eventType as PlayerEvent;
-      if (!suppressedEventTypes.includes(event)) {
+      if (sharedEventTypes.includes(event)) {
+        this.player.on(event, callback);
+        this.eventHandlers[event].push(callback as YospacePlayerEventCallback);
+      } else if (!suppressedEventTypes.includes(event)) {
         this.player.on(event, callback);
       } else {
         this.eventHandlers[event].push(callback as YospacePlayerEventCallback);
@@ -602,19 +625,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
           rangeEnd = adAtRangeEnd.start;
         }
 
-        let magicRangeEnd = this.toMagicTime(rangeEnd);
-
-        const adBreaksBeforeRangeStart = this.getAdBreaksBefore(rangeStart);
-        const adBreaksBeforeRangeEnd = this.getAdBreaksBefore(rangeEnd);
-
-        // Check if there are adBreaks within the range
-        if (adBreaksBeforeRangeStart.length !== adBreaksBeforeRangeEnd.length) {
-          const diff = adBreaksBeforeRangeEnd.filter((x) => !adBreaksBeforeRangeStart.includes(x));
-          // Sum the getDuration of the delta adBreaks
-          const sumOfAdBreakDurations = diff.reduce((sum, adBreak) => sum + toSeconds(adBreak.getDuration()), 0);
-          // Subtract the sum from the modified range
-          magicRangeEnd -= sumOfAdBreakDurations;
-        }
+        // toMagicTime already excludes all ad breaks before rangeEnd, including those within the range
+        const magicRangeEnd = this.toMagicTime(rangeEnd);
 
         // It's possible that a range start and ends within an ad so the magic will map it to the same start and end
         // value. To filter them out we check if the end is greater than the start time.
@@ -961,11 +973,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         Logger.warn(`Unknown quartile event '${quartileEvent}'`);
         return null;
     }
-  }
-
-  private getAdBreaksBefore(position: number): AdBreak[] {
-    const filteredParts = this.adParts.filter((part) => part.start < position && position >= part.end);
-    return filteredParts.map((element) => element.adBreak).filter((adBreak): adBreak is AdBreak => adBreak !== undefined);
   }
 
   private getAdDuration(ad: Advert): number {

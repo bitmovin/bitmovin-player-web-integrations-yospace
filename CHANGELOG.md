@@ -16,11 +16,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Removed
 
-- **Breaking:** The Bitmovin Analytics collector is no longer bundled. To keep collecting analytics data, add the `bitmovinplayer-analytics` module or the `PlayerModule` of the `bitmovin-analytics` package to the `Player`. This reduces the bundle size by about 137 KB (minified)
+- **Breaking:** The Bitmovin Analytics collector is no longer bundled. To keep collecting analytics data, add the `bitmovinplayer-analytics` module or the `PlayerModule` of the `bitmovin-analytics` package to the `Player`. This reduces the bundle size by about 170 KB (minified)
 
 ### Fixed
 
+- `getBufferedRanges()` for VOD subtracted ad breaks within a buffered range twice, so the range ended too early
+- `load()` with an unsupported `assetType` never settled. It now fires a `YospaceError` event and rejects with `YospaceErrorCode.INVALID_SOURCE`
+- `PlaybackFinished` after skipping a post-roll, and the `Metadata` and `MetadataParsed` events created from DATERANGE tags on Safari, did not reach event listeners since `2.11.0`
+- `off()` threw a `TypeError` for an event type that had no listener
+- On Safari, a repeated DATERANGE tag with start time `0` was not detected as a duplicate, so its ad metadata was sent to Yospace again
 - Each `load()` call no longer creates a new analytics adapter, which logged an "already hooked up" error
+
+## [2.12.0] - 2026-12-01
+
+### Changed
+
+- Update bundled Bitmovin Analytics collector to `2.63.0`
 
 ## [2.11.0] - 2026-10-23
 
@@ -478,7 +489,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Initial yospace integration
 
-[Unreleased]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.9.2...v2.10.0
 [2.9.2]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.9.1...v2.9.2

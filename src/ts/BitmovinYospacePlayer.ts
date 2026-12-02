@@ -210,7 +210,9 @@ export class BitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
   off(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;
   off(eventType: PlayerEvent | YospacePlayerEvent, callback: YospacePlayerEventCallback | PlayerEventCallback<PlayerEvent>): void {
     this.player.off(eventType, callback);
-    ArrayUtils.remove(this.eventHandlers[eventType], callback);
+    if (this.eventHandlers[eventType]) {
+      ArrayUtils.remove(this.eventHandlers[eventType], callback);
+    }
   }
 
   // Since this is not in the PlayerAPI it will be gone when using the BitmovinPlayer so we need a custom implementation
