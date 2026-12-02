@@ -62,7 +62,33 @@ export interface FakePlayer {
   getVolume: ReturnType<typeof vi.fn>;
   buffer: { getLevel: ReturnType<typeof vi.fn>; setTargetLevel: ReturnType<typeof vi.fn> };
   ads: { getModuleInfo: ReturnType<typeof vi.fn> };
+  // Set by the analytics module only
+  analytics?: { ssai: FakeSsai };
 }
+
+export interface FakeSsai {
+  adBreakStart: ReturnType<typeof vi.fn>;
+  adStart: ReturnType<typeof vi.fn>;
+  adQuartileFinished: ReturnType<typeof vi.fn>;
+  adBreakEnd: ReturnType<typeof vi.fn>;
+}
+
+/** SSAI API of the analytics collector, with each call recorded in `calls` as `[method, ...args]` */
+export const createFakeSsai = () => {
+  const calls: unknown[][] = [];
+  const record =
+    (method: string) =>
+    (...args: unknown[]) => {
+      calls.push([method, ...args]);
+    };
+  const ssai: FakeSsai = {
+    adBreakStart: vi.fn(record('adBreakStart')),
+    adStart: vi.fn(record('adStart')),
+    adQuartileFinished: vi.fn(record('adQuartileFinished')),
+    adBreakEnd: vi.fn(record('adBreakEnd')),
+  };
+  return { ssai, calls };
+};
 
 /**
  * Minimal Bitmovin Player stand-in with a working event emitter. Mutate `currentTime`, `duration` and `live` to

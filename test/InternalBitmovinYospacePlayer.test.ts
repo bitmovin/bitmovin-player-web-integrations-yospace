@@ -10,7 +10,7 @@ import {
   YospaceSourceConfig,
 } from '../src/ts/BitmovinYospacePlayerAPI';
 import { YospacePlayerError } from '../src/ts/YospaceError';
-import { AdQuartile, createFakePlayer, FakePlayer, PlayerEvent } from './helpers/fakePlayer';
+import { AdQuartile, createFakePlayer, createFakeSsai, FakePlayer, PlayerEvent } from './helpers/fakePlayer';
 import {
   createFakeAdBreak,
   createFakeAdvert,
@@ -507,6 +507,73 @@ describe('InternalBitmovinYospacePlayer', () => {
       events[PlayerEvent.AdStarted][0].ad.clickThroughUrlOpened();
 
       expect(advert.getLinearCreative().onClickThrough).toHaveBeenCalled();
+    });
+  });
+
+  describe('SSAI analytics', () => {
+    const playAdBreak = (observer: any, session: FakeSession) => {
+      const adBreak = session.adBreaks[0];
+      const advert = adBreak.getAdverts()[0];
+      observer.onAdvertBreakStart(adBreak);
+      session.currentAdBreak = adBreak;
+      session.currentAdvert = advert;
+      observer.onAdvertStart(advert);
+      ['firstQuartile', 'midpoint', 'thirdQuartile', 'complete'].forEach((type) => observer.onTrackingEvent(type));
+      observer.onAdvertEnd();
+      session.currentAdvert = null;
+      observer.onAdvertBreakEnd();
+      session.currentAdBreak = null;
+    };
+
+    it('reports the Yospace ad lifecycle of a VOD stream with ad counts', async () => {
+      const { player, session, observer } = await setup();
+      const { ssai, calls } = createFakeSsai();
+      player.analytics = { ssai };
+
+      playAdBreak(observer, session);
+
+      expect(calls).toEqual([
+        ['adBreakStart', { adPosition: 'midroll', expectedPaidAds: 1, expectedSlates: 0 }],
+        ['adStart', expect.objectContaining({ adId: 'ad-1', adModule: 'yospace', durationInMs: 20000 })],
+        ['adQuartileFinished', 'first'],
+        ['adQuartileFinished', 'midpoint'],
+        ['adQuartileFinished', 'third'],
+        ['adQuartileFinished', 'completed'],
+        ['adBreakEnd'],
+      ]);
+    });
+
+    it.each([YospaceAssetType.DVRLIVE, YospaceAssetType.LINEAR])('omits ad counts for live streams (asset type %s)', async (assetType) => {
+      const { player, session, observer } = await setup({ assetType });
+      const { ssai } = createFakeSsai();
+      player.analytics = { ssai };
+
+      playAdBreak(observer, session);
+
+      expect(ssai.adBreakStart).toHaveBeenCalledWith({ adPosition: 'midroll' });
+    });
+
+    it('closes an open ad break on unload', async () => {
+      const { player, session, observer, ysPlayer } = await setup();
+      const { ssai, calls } = createFakeSsai();
+      player.analytics = { ssai };
+      const adBreak = session.adBreaks[0];
+
+      observer.onAdvertBreakStart(adBreak as any);
+      await ysPlayer.unload();
+
+      expect(calls.map(([method]) => method)).toEqual(['adBreakStart', 'adBreakEnd']);
+    });
+
+    it('plays ads without an analytics module', async () => {
+      const { session, observer, listen, events } = await setup();
+      listen(PlayerEvent.AdBreakStarted, PlayerEvent.AdBreakFinished);
+
+      playAdBreak(observer, session);
+      flush();
+
+      expect(events[PlayerEvent.AdBreakStarted]).toHaveLength(1);
+      expect(events[PlayerEvent.AdBreakFinished]).toHaveLength(1);
     });
   });
 

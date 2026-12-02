@@ -9,12 +9,24 @@ export interface FakeAdvertOptions {
   duration: number;
   skipOffset?: number;
   title?: string;
+  filler?: boolean;
+  nonLinear?: boolean;
 }
 
-export const createFakeAdvert = ({ id = 'ad-1', start, duration, skipOffset = -1, title = 'Ad title' }: FakeAdvertOptions) => {
+export const createFakeAdvert = ({
+  id = 'ad-1',
+  start,
+  duration,
+  skipOffset = -1,
+  title = 'Ad title',
+  filler = false,
+  nonLinear = false,
+}: FakeAdvertOptions) => {
   const properties: Record<string, string> = { AdTitle: title, Advertiser: 'Advertiser', AdSystem: 'AdServer' };
   const linearCreative = {
     getCreativeIdentifier: () => `creative-${id}`,
+    getAdvertIdentifier: () => `creative-ad-${id}`,
+    getUniversalAdIds: () => [{ getValue: () => `uaid-${id}`, getAttributes: () => new Map([['idRegistry', 'ad-id.org']]) }],
     getClickThroughUrl: () => `https://example.com/${id}`,
     onClickThrough: vi.fn(),
   };
@@ -24,8 +36,8 @@ export const createFakeAdvert = ({ id = 'ad-1', start, duration, skipOffset = -1
     getDuration: () => duration,
     getSkipOffset: () => skipOffset,
     getSequence: () => 1,
-    isFiller: () => false,
-    isNonLinear: () => false,
+    isFiller: () => filler,
+    isNonLinear: () => nonLinear,
     getExtensions: () => null,
     getLineage: () => null,
     getLinearCreative: () => linearCreative,
@@ -42,9 +54,10 @@ export interface FakeAdBreakOptions {
   duration: number;
   position?: string;
   adverts?: FakeAdvert[];
+  nonLinear?: boolean;
 }
 
-export const createFakeAdBreak = ({ id = null, start, duration, position = 'midroll', adverts }: FakeAdBreakOptions) => {
+export const createFakeAdBreak = ({ id = null, start, duration, position = 'midroll', adverts, nonLinear = false }: FakeAdBreakOptions) => {
   let active = true;
   return {
     getIdentifier: () => id,
@@ -53,7 +66,7 @@ export const createFakeAdBreak = ({ id = null, start, duration, position = 'midr
     getPosition: () => position,
     getAdverts: () => adverts ?? [createFakeAdvert({ start, duration })],
     isActive: () => active,
-    isNonLinear: () => false,
+    isNonLinear: () => nonLinear,
     setInactive: vi.fn(() => {
       active = false;
     }),
