@@ -4,14 +4,14 @@ import type { BYSTrackingEventType } from './YospaceListenerAdapter';
 export interface AdQuartiles {
   // Key of the player `AdQuartile` enum. null for `complete`: the `AdFinished` event covers it.
   player: keyof typeof AdQuartile | null;
-  analytics: SsaiAdQuartile;
+  analytics: SsaiAdQuartile | null;
 }
 
 /**
  * Maps a Yospace tracking event to the quartile of the player API and of Bitmovin Analytics.
- * Returns null if the event is no quartile event.
+ * Both are null if the event is no quartile event.
  */
-export const toAdQuartiles = (trackingEvent: BYSTrackingEventType): AdQuartiles | null => {
+export const toAdQuartiles = (trackingEvent: BYSTrackingEventType): AdQuartiles => {
   switch (trackingEvent) {
     case 'firstQuartile':
       return { player: 'FIRST_QUARTILE', analytics: 'first' };
@@ -22,6 +22,6 @@ export const toAdQuartiles = (trackingEvent: BYSTrackingEventType): AdQuartiles 
     case 'complete':
       return { player: null, analytics: 'completed' };
     default:
-      return null;
+      return { player: null, analytics: null };
   }
 };

@@ -13,7 +13,7 @@ describe('toAdQuartiles', () => {
   });
 
   // `toString`: a lookup on a plain object would find a prototype member
-  it.each(['loaded', 'start', 'pause', 'skip', 'toString'])('returns null for %s', (trackingEvent) => {
-    expect(toAdQuartiles(trackingEvent as BYSTrackingEventType)).toBeNull();
+  it.each(['loaded', 'start', 'pause', 'skip', 'toString'])('returns no quartiles for %s', (trackingEvent) => {
+    expect(toAdQuartiles(trackingEvent as BYSTrackingEventType)).toEqual({ player: null, analytics: null });
   });
 });
