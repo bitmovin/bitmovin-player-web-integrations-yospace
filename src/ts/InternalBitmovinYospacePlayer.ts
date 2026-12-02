@@ -209,6 +209,15 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         return;
       }
 
+      const supportedAssetTypes = [YospaceAssetType.LINEAR, YospaceAssetType.VOD, YospaceAssetType.DVRLIVE];
+      if (!supportedAssetTypes.includes(source.assetType)) {
+        Logger.error('Unsupported YospaceSourceConfig.assetType: ' + source.assetType);
+        const yospaceError = new YospacePlayerError(YospaceErrorCode.INVALID_SOURCE);
+        this.handleYospaceError(yospaceError);
+        reject(yospaceError);
+        return;
+      }
+
       this.yospaceSourceConfig = source;
 
       this.registerPlayerEvents();
@@ -328,8 +337,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         case YospaceAssetType.DVRLIVE:
           SessionDVRLive.create(url, properties, onInitComplete);
           break;
-        default:
-          Logger.error('Undefined YospaceSourceConfig.assetType; Could not obtain session;');
       }
     });
   }

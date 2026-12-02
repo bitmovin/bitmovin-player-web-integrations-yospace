@@ -172,11 +172,12 @@ describe('InternalBitmovinYospacePlayer', () => {
       });
     });
 
-    // Likely bug: load() never settles for an unknown assetType, it only logs an error.
-    it.skip('rejects a source with an unknown asset type', async () => {
+    it('rejects a source with an unknown asset type', async () => {
       const ysPlayer = new InternalBitmovinYospacePlayer(document.createElement('div'), createFakePlayer() as unknown as PlayerAPI);
 
-      await expect(ysPlayer.load({ hls: SOURCE_URL, assetType: 99 as YospaceAssetType })).rejects.toBeDefined();
+      await expect(ysPlayer.load({ hls: SOURCE_URL, assetType: 99 as YospaceAssetType })).rejects.toMatchObject({
+        code: YospaceErrorCode.INVALID_SOURCE,
+      });
     });
 
     it('waits for the first ad data update of live sessions', async () => {

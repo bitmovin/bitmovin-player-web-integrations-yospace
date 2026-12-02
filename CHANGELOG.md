@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - `getBufferedRanges()` for VOD subtracted ad breaks within a buffered range twice, so the range ended too early
+- `load()` with an unsupported `assetType` never settled. It now fires a `YospaceError` event and rejects with `YospaceErrorCode.INVALID_SOURCE`
 
 ## [2.12.0] - 2026-12-01
 
