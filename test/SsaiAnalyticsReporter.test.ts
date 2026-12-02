@@ -3,6 +3,7 @@ import type { AdBreak, Advert } from '@yospace/admanagement-sdk';
 import type { PlayerAPI } from 'bitmovin-player/modules/bitmovinplayer-core';
 import { SsaiAnalyticsReporter } from '../src/ts/SsaiAnalyticsReporter';
 import { Logger } from '../src/ts/Logger';
+import type { BYSTrackingEventType } from '../src/ts/YospaceListenerAdapter';
 import { createFakeSsai } from './helpers/fakePlayer';
 import { createFakeAdBreak, createFakeAdvert } from './helpers/fakeYospace';
 
@@ -146,7 +147,7 @@ describe('SsaiAnalyticsReporter', () => {
   });
 
   describe('quartiles', () => {
-    it.each([
+    it.each<[BYSTrackingEventType, string]>([
       ['firstQuartile', 'first'],
       ['midpoint', 'midpoint'],
       ['thirdQuartile', 'third'],
@@ -160,11 +161,12 @@ describe('SsaiAnalyticsReporter', () => {
       expect(ssai.adQuartileFinished).toHaveBeenCalledWith(quartile);
     });
 
-    it.each(['impression', 'start', 'progress', 'pause', 'toString'])('ignores the tracking event %s', (trackingEvent) => {
+    // `toString`: a lookup on a plain object would find a prototype member
+    it.each(['loaded', 'start', 'pause', 'skip', 'toString'])('ignores the tracking event %s', (trackingEvent) => {
       const { ssai, reporter } = setup();
 
       reporter.adBreakStart(asAdBreak(midroll), false);
-      reporter.adTrackingEvent(trackingEvent);
+      reporter.adTrackingEvent(trackingEvent as BYSTrackingEventType);
 
       expect(ssai.adQuartileFinished).not.toHaveBeenCalled();
     });

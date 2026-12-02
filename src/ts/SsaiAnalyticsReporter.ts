@@ -2,16 +2,24 @@ import type { AdBreak, Advert } from '@yospace/admanagement-sdk';
 import type { AdPosition, Bitmovin8Adapter, SsaiAdBreakMetadata, SsaiAdMetadata, SsaiAdQuartile, SsaiApi } from 'bitmovin-player';
 import type { PlayerAPI } from 'bitmovin-player/modules/bitmovinplayer-core';
 import { Logger } from './Logger';
+import type { BYSTrackingEventType } from './YospaceListenerAdapter';
 
 const AD_POSITIONS: string[] = ['preroll', 'midroll', 'postroll'];
 
-// Yospace tracking event name -> SSAI quartile
-const QUARTILES = new Map<string, SsaiAdQuartile>([
-  ['firstQuartile', 'first'],
-  ['midpoint', 'midpoint'],
-  ['thirdQuartile', 'third'],
-  ['complete', 'completed'],
-]);
+const toQuartile = (trackingEvent: BYSTrackingEventType): SsaiAdQuartile | null => {
+  switch (trackingEvent) {
+    case 'firstQuartile':
+      return 'first';
+    case 'midpoint':
+      return 'midpoint';
+    case 'thirdQuartile':
+      return 'third';
+    case 'complete':
+      return 'completed';
+    default:
+      return null;
+  }
+};
 
 /**
  * Reports Yospace ad breaks to the SSAI API of the Bitmovin Analytics collector of the player.
@@ -48,10 +56,10 @@ export class SsaiAnalyticsReporter {
   }
 
   /**
-   * @param trackingEvent Yospace tracking event name, e.g. `firstQuartile`. Other events are ignored.
+   * @param trackingEvent Yospace tracking event. Only quartile events are reported.
    */
-  adTrackingEvent(trackingEvent: string): void {
-    const quartile = QUARTILES.get(trackingEvent);
+  adTrackingEvent(trackingEvent: BYSTrackingEventType): void {
+    const quartile = toQuartile(trackingEvent);
     if (!this.isAdBreakActive || !quartile) {
       return;
     }
