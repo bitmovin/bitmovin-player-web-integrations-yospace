@@ -216,7 +216,7 @@ Unit tests use [Vitest](https://vitest.dev/) with a jsdom environment. Test file
 
 - This repo uses semantic versioning. Features and bug fixes should be implemented in separate feature branches, branch off the `main` branch.
 - PRs should be made against `main` branch
-- PRs should always contain an update of the [CHANGELOG.md](CHANGELOG.md) file
+- PRs should contain an update of the [CHANGELOG.md](CHANGELOG.md) file if they affect library users or end users. Changes that only affect development (tests, CI, tooling) get no entry.
 
 ### Validation & Release
 
