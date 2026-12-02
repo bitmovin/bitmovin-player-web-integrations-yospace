@@ -97,6 +97,19 @@ const toMilliseconds = (s: number): number => s * 1000;
 
 const DEFAULT_AD_BREAK_TEMPLATE_OBJECT = { duration: -1, active: false, id: '', scheduleTime: -1 };
 
+type SessionFactory = (url: string, properties: SessionProperties, onInitComplete: (event: YospaceInitEvent<Session>) => void) => void;
+
+// Record type: the compiler requires an entry for each YospaceAssetType member
+const SESSION_FACTORIES: Record<YospaceAssetType, SessionFactory> = {
+  [YospaceAssetType.LINEAR]: (url, properties, onInitComplete) => SessionLive.create(url, properties, onInitComplete),
+  [YospaceAssetType.VOD]: (url, properties, onInitComplete) => SessionVOD.create(url, properties, onInitComplete),
+  [YospaceAssetType.DVRLIVE]: (url, properties, onInitComplete) => SessionDVRLive.create(url, properties, onInitComplete),
+};
+
+// Own-property check, as `assetType` can be any value at runtime (e.g. a string from plain JS)
+const getSessionFactory = (assetType: YospaceAssetType): SessionFactory | undefined =>
+  Object.prototype.hasOwnProperty.call(SESSION_FACTORIES, assetType) ? SESSION_FACTORIES[assetType] : undefined;
+
 interface StreamPart {
   start: number;
   end: number;
@@ -209,8 +222,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         return;
       }
 
-      const supportedAssetTypes = [YospaceAssetType.LINEAR, YospaceAssetType.VOD, YospaceAssetType.DVRLIVE];
-      if (!supportedAssetTypes.includes(source.assetType)) {
+      const createSession = getSessionFactory(source.assetType);
+      if (!createSession) {
         Logger.error('Unsupported YospaceSourceConfig.assetType: ' + source.assetType);
         const yospaceError = new YospacePlayerError(YospaceErrorCode.INVALID_SOURCE);
         this.handleYospaceError(yospaceError);
@@ -327,17 +340,7 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         YoLog.setDebugFlags(DebugFlags.DEBUG_ALL);
       }
 
-      switch (source.assetType) {
-        case YospaceAssetType.LINEAR:
-          SessionLive.create(url, properties, onInitComplete);
-          break;
-        case YospaceAssetType.VOD:
-          SessionVOD.create(url, properties, onInitComplete);
-          break;
-        case YospaceAssetType.DVRLIVE:
-          SessionDVRLive.create(url, properties, onInitComplete);
-          break;
-      }
+      createSession(url, properties, onInitComplete);
     });
   }
 

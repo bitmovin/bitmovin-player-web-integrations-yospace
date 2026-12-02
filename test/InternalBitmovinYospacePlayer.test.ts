@@ -172,10 +172,11 @@ describe('InternalBitmovinYospacePlayer', () => {
       });
     });
 
-    it('rejects a source with an unknown asset type', async () => {
+    // Strings: enum member name and an inherited object property, as plain JS can pass anything
+    it.each([99, undefined, 'VOD', 'toString'])('rejects a source with the unknown asset type %s', async (assetType) => {
       const ysPlayer = new InternalBitmovinYospacePlayer(document.createElement('div'), createFakePlayer() as unknown as PlayerAPI);
 
-      await expect(ysPlayer.load({ hls: SOURCE_URL, assetType: 99 as YospaceAssetType })).rejects.toMatchObject({
+      await expect(ysPlayer.load({ hls: SOURCE_URL, assetType: assetType as unknown as YospaceAssetType })).rejects.toMatchObject({
         code: YospaceErrorCode.INVALID_SOURCE,
       });
     });
