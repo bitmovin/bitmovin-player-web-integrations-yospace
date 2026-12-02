@@ -359,7 +359,9 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
     if (!EnumHelper.isYospaceEvent(eventType)) {
       this.player.off(eventType as PlayerEvent, callback);
     }
-    ArrayUtils.remove(this.eventHandlers[eventType], callback);
+    if (this.eventHandlers[eventType]) {
+      ArrayUtils.remove(this.eventHandlers[eventType], callback);
+    }
   }
 
   on(eventType: YospacePlayerEvent, callback: YospacePlayerEventCallback): void;

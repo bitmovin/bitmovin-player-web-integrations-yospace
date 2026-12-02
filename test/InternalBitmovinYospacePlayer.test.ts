@@ -545,8 +545,7 @@ describe('InternalBitmovinYospacePlayer', () => {
       },
     );
 
-    // Likely bug: off() throws a TypeError for an event type that was never passed to on().
-    it.skip('allows off() for an event without listeners', async () => {
+    it('allows off() for an event without listeners', async () => {
       const { ysPlayer } = await setup();
 
       expect(() => ysPlayer.off(PlayerEvent.Ready as any, vi.fn())).not.toThrow();
