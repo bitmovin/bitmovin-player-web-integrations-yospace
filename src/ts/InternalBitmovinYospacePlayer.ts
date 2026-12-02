@@ -107,8 +107,8 @@ const SESSION_FACTORIES: Record<YospaceAssetType, SessionFactory> = {
 };
 
 // Own-property check, as `assetType` can be any value at runtime (e.g. a string from plain JS)
-const getSessionFactory = (assetType: YospaceAssetType): SessionFactory | undefined =>
-  Object.prototype.hasOwnProperty.call(SESSION_FACTORIES, assetType) ? SESSION_FACTORIES[assetType] : undefined;
+const getSessionFactory = (assetType: YospaceAssetType): SessionFactory | null =>
+  Object.prototype.hasOwnProperty.call(SESSION_FACTORIES, assetType) ? SESSION_FACTORIES[assetType] : null;
 
 interface StreamPart {
   start: number;
