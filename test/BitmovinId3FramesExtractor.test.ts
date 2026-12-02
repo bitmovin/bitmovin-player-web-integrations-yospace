@@ -61,8 +61,7 @@ describe('BitmovinId3FramesExtractor', () => {
     expect(() => extract(tag)).toThrow('LSF 4 bit of Flag MUST be unset.');
   });
 
-  // Likely bug: the "no frames" check compares the read offset (10) with the tag size, so an empty tag (size 0) is not rejected.
-  it.skip('throws for a tag without frames', () => {
+  it('throws for a tag without frames', () => {
     const tag = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, ...syncSafe(0)]);
 
     expect(() => extract(tag)).toThrow('A tag MUST contain at least one frame.');
