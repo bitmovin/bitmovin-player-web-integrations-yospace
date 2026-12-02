@@ -57,13 +57,13 @@ export class DateRangeEmitter {
 
     if (metadataEvent.metadataType === 'DATERANGE') {
       const dateRangeData: any = metadataEvent.metadata;
-      const previousDateRange: number = this.processedDateRangeEvents[dateRangeData.clientAttributes.comYospaceYmid];
+      const previousDateRange: number | undefined = this.processedDateRangeEvents[dateRangeData.clientAttributes.comYospaceYmid];
       const startTime = metadataEvent.start;
       const currentTime = this.player.getCurrentTime();
 
       if (typeof startTime === 'number') {
         // check for duplicate due to a bug in the Bitmovin Player that fires duplicate date range tags
-        if (previousDateRange && Math.abs(previousDateRange - startTime) < 10) {
+        if (previousDateRange !== undefined && Math.abs(previousDateRange - startTime) < 10) {
           Logger.log(
             '[BitmovinYospacePlayer] - Duplicate DateRange detected ymid=' +
               dateRangeData.clientAttributes.comYospaceYmid +

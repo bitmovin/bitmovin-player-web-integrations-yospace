@@ -149,7 +149,7 @@ export class BitmovinId3FramesExtractor {
     /* Excerpt from spec:
      * A tag MUST contain at least one frame.
      */
-    if (this.offset == id3Tag.header.syncSafeSize) {
+    if (id3Tag.header.syncSafeSize === 0) {
       throw 'A tag MUST contain at least one frame.';
     }
 

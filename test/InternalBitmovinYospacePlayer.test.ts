@@ -172,11 +172,13 @@ describe('InternalBitmovinYospacePlayer', () => {
       });
     });
 
-    // Likely bug: load() never settles for an unknown assetType, it only logs an error.
-    it.skip('rejects a source with an unknown asset type', async () => {
+    // Strings: enum member name and an inherited object property, as plain JS can pass anything
+    it.each([99, undefined, 'VOD', 'toString'])('rejects a source with the unknown asset type %s', async (assetType) => {
       const ysPlayer = new InternalBitmovinYospacePlayer(document.createElement('div'), createFakePlayer() as unknown as PlayerAPI);
 
-      await expect(ysPlayer.load({ hls: SOURCE_URL, assetType: 99 as YospaceAssetType })).rejects.toBeDefined();
+      await expect(ysPlayer.load({ hls: SOURCE_URL, assetType: assetType as unknown as YospaceAssetType })).rejects.toMatchObject({
+        code: YospaceErrorCode.INVALID_SOURCE,
+      });
     });
 
     it('waits for the first ad data update of live sessions', async () => {
@@ -230,8 +232,7 @@ describe('InternalBitmovinYospacePlayer', () => {
       expect(ysPlayer.getBufferedRanges()).toEqual([{ start: 0, end: 20 }]);
     });
 
-    // Likely bug: the ad break duration is subtracted twice, toMagicTime already excludes it.
-    it.skip('maps a buffered range across an ad break to content time', async () => {
+    it('maps a buffered range across an ad break to content time', async () => {
       const { player, ysPlayer } = await setup();
       player.getBufferedRanges.mockReturnValue([{ start: 0, end: 60 }]);
 
@@ -360,9 +361,7 @@ describe('InternalBitmovinYospacePlayer', () => {
       expect(player.play).toHaveBeenCalled();
     });
 
-    // Likely bug: PlaybackFinished is not a suppressed event, so on() forwards listeners to the player and the
-    // integration's own PlaybackFinished event never reaches them.
-    it.skip('fires PlaybackFinished when skipping a post-roll', async () => {
+    it('fires PlaybackFinished when skipping a post-roll', async () => {
       const { ysPlayer, events } = await enterPostroll();
 
       await ysPlayer.ads.skip();
@@ -523,8 +522,31 @@ describe('InternalBitmovinYospacePlayer', () => {
       expect(player.off).toHaveBeenCalledWith(PlayerEvent.Ready, callback);
     });
 
-    // Likely bug: off() throws a TypeError for an event type that was never passed to on().
-    it.skip('allows off() for an event without listeners', async () => {
+    it.each([PlayerEvent.PlaybackFinished, PlayerEvent.Metadata, PlayerEvent.MetadataParsed])(
+      'delivers %s from both the player and the integration',
+      async (eventType) => {
+        const { player, ysPlayer } = await setup();
+        const callback = vi.fn();
+
+        ysPlayer.on(eventType as any, callback);
+        // Simulates an event the integration creates itself, e.g. in DateRangeEmitter
+        (ysPlayer as any).fireEvent({ type: eventType, timestamp: 0 });
+        flush();
+
+        expect(player.on).toHaveBeenCalledWith(eventType, callback);
+        expect(callback).toHaveBeenCalledWith(expect.objectContaining({ type: eventType }));
+
+        callback.mockClear();
+        ysPlayer.off(eventType as any, callback);
+        (ysPlayer as any).fireEvent({ type: eventType, timestamp: 0 });
+        flush();
+
+        expect(player.off).toHaveBeenCalledWith(eventType, callback);
+        expect(callback).not.toHaveBeenCalled();
+      },
+    );
+
+    it('allows off() for an event without listeners', async () => {
       const { ysPlayer } = await setup();
 
       expect(() => ysPlayer.off(PlayerEvent.Ready as any, vi.fn())).not.toThrow();
