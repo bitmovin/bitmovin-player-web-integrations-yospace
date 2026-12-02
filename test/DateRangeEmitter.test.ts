@@ -96,8 +96,7 @@ describe('DateRangeEmitter', () => {
     expect(parsed.length).toBeGreaterThan(0);
   });
 
-  // Likely bug: the duplicate check treats a previous start time of 0 as "not seen" (falsy check).
-  it.skip('ignores a duplicate DATERANGE tag that starts at 0', () => {
+  it('ignores a duplicate DATERANGE tag that starts at 0', () => {
     player.emit(PlayerEvent.Metadata, dateRange('ymid1', 6, 0));
     parsed = [];
 

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `load()` with an unsupported `assetType` never settled. It now fires a `YospaceError` event and rejects with `YospaceErrorCode.INVALID_SOURCE`
 - `PlaybackFinished` after skipping a post-roll, and the `Metadata` and `MetadataParsed` events created from DATERANGE tags on Safari, did not reach event listeners since `2.11.0`
 - `off()` threw a `TypeError` for an event type that had no listener
+- On Safari, a repeated DATERANGE tag with start time `0` was not detected as a duplicate, so its ad metadata was sent to Yospace again
 
 ## [2.12.0] - 2026-12-01
 
