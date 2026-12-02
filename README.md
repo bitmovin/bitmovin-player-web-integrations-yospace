@@ -60,6 +60,9 @@ The Yospace Ad Management SDK (`3.10.0` and newer) ships modern JavaScript synta
 ```ts
 const playerConfig: PlayerConfig = {
   key: 'YOUR-PLAYER-KEY',
+  analytics: {
+    key: 'YOUR-ANALYTICS-KEY',
+  },
 };
 
 const playerContainer = document.getElementById('player');
@@ -117,7 +120,7 @@ const bitmovinYospacePlayer = new BitmovinYospacePlayer(Player, playerContainer,
 
 The integration does not bundle the Bitmovin Analytics collector. It reports Yospace ads through the SSAI API of the collector of the `Player`.
 
-The full player build (`bitmovin-player`, i.e. `bitmovin-player/bitmovinplayer.js`) already contains the analytics module. You do not have to add a module.
+The full player build (`bitmovin-player/bitmovinplayer.js`) already contains the analytics module. You do not have to add a module.
 
 With the modular player build, add an analytics module to the `Player` before you create the `BitmovinYospacePlayer`. Use one of these modules:
 
