@@ -592,19 +592,8 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
           rangeEnd = adAtRangeEnd.start;
         }
 
-        let magicRangeEnd = this.toMagicTime(rangeEnd);
-
-        const adBreaksBeforeRangeStart = this.getAdBreaksBefore(rangeStart);
-        const adBreaksBeforeRangeEnd = this.getAdBreaksBefore(rangeEnd);
-
-        // Check if there are adBreaks within the range
-        if (adBreaksBeforeRangeStart.length !== adBreaksBeforeRangeEnd.length) {
-          const diff = adBreaksBeforeRangeEnd.filter((x) => !adBreaksBeforeRangeStart.includes(x));
-          // Sum the getDuration of the delta adBreaks
-          const sumOfAdBreakDurations = diff.reduce((sum, adBreak) => sum + toSeconds(adBreak.getDuration()), 0);
-          // Subtract the sum from the modified range
-          magicRangeEnd -= sumOfAdBreakDurations;
-        }
+        // toMagicTime already excludes all ad breaks before rangeEnd, including those within the range
+        const magicRangeEnd = this.toMagicTime(rangeEnd);
 
         // It's possible that a range start and ends within an ad so the magic will map it to the same start and end
         // value. To filter them out we check if the end is greater than the start time.
@@ -943,11 +932,6 @@ export class InternalBitmovinYospacePlayer implements BitmovinYospacePlayerAPI {
         Logger.warn(`Unknown quartile event '${quartileEvent}'`);
         return null;
     }
-  }
-
-  private getAdBreaksBefore(position: number): AdBreak[] {
-    const filteredParts = this.adParts.filter((part) => part.start < position && position >= part.end);
-    return filteredParts.map((element) => element.adBreak).filter((adBreak): adBreak is AdBreak => adBreak !== undefined);
   }
 
   private getAdDuration(ad: Advert): number {

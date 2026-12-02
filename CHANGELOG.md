@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Add unit test setup with Vitest (`npm test`) and run tests in CI
 
+### Fixed
+
+- `getBufferedRanges()` for VOD subtracted ad breaks within a buffered range twice, so the range ended too early
+
 ## [2.12.0] - 2026-12-01
 
 ### Changed

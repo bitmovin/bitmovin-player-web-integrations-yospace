@@ -230,8 +230,7 @@ describe('InternalBitmovinYospacePlayer', () => {
       expect(ysPlayer.getBufferedRanges()).toEqual([{ start: 0, end: 20 }]);
     });
 
-    // Likely bug: the ad break duration is subtracted twice, toMagicTime already excludes it.
-    it.skip('maps a buffered range across an ad break to content time', async () => {
+    it('maps a buffered range across an ad break to content time', async () => {
       const { player, ysPlayer } = await setup();
       player.getBufferedRanges.mockReturnValue([{ start: 0, end: 60 }]);
 
