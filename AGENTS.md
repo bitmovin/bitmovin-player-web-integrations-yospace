@@ -1,5 +1,10 @@
 # Agent instructions
 
+## Documentation
+
+- `README.md` is for library users: installation, usage, configuration, limitations.
+- Development information goes into `CONTRIBUTING.md`: dev environment, testing, tooling, branching, validation, releases. `README.md` only points to it.
+
 ## Changelog
 
 - Add an entry to the `[Unreleased]` section of `CHANGELOG.md` only for changes that affect library users or end users. Examples: public API, behaviour, bug fixes, dependencies of the published package, bundle contents.
