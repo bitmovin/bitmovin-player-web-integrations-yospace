@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-02
+
 ### Changed
 
 - **Breaking:** Yospace ads are reported to Bitmovin Analytics as server-side ads (SSAI) instead of client-side ads. Analytics data now contains the stitched stream: video times and duration include ad breaks, and the source URL is the Yospace session URL
@@ -490,7 +492,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Initial yospace integration
 
-[Unreleased]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.12.0...HEAD
+[Unreleased]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.13.0...HEAD
+[2.13.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/bitmovin/bitmovin-player-web-integrations-yospace/compare/v2.9.2...v2.10.0
